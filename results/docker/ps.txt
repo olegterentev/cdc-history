@@ -1,0 +1,2 @@
+NAMES                       IMAGE                STATUS
+accounts-history-source-1   postgres:17-alpine   Up 5 seconds (healthy)

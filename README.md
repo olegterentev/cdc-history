@@ -37,7 +37,7 @@ $pgBin = Resolve-Path '.\work\pg\node_modules\@embedded-postgres\windows-x64\nat
 
 ## Запуск в Docker
 
-В локальном эксперименте проверен сам обработчик. Для контейнерного запуска проверена конфигурация Compose. Доступ к Docker Engine на момент проверки отсутствовал, подробности в [протоколе](results/docker.txt).
+Стенд проверен на Linux в [GitHub Actions](https://github.com/olegterentev/cdc-history/actions/runs/51807422008). [Первый запуск](results/docker/first.txt) обработал восемь событий. [Повторный запуск](results/docker/repeat.txt) на тех же томах не изменил CSV. В обеих проверках совпали все 24 среза. [Вывод docker ps](results/docker/ps.txt) и [результаты проверки](results/docker/check.txt) сохранены вместе с выгрузками.
 
 ```powershell
 python prepare.py
