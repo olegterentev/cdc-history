@@ -1,0 +1,34 @@
+name: accounts-history
+services:
+  source:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: accounts
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run prepare.py first}
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "student", "-d", "accounts"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  job:
+    build: .
+    environment:
+      PGHOST: source
+      PGDATABASE: accounts
+      PGUSER: student
+      PGPASSWORD: ${DB_PASSWORD}
+      LAKE_DIR: /data/lake
+      OUTPUT_DIR: /out
+    depends_on:
+      source:
+        condition: service_healthy
+    volumes:
+      - iceberg:/data
+      - ./work/docker-output:/out
+volumes:
+  pgdata:
+  iceberg:

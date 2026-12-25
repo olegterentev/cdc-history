@@ -1,0 +1,11 @@
+> docker compose version
+Docker Compose version v5.8.1
+> docker compose config --quiet
+compose config exit code = 0
+> docker compose config --services
+source
+job
+> docker ps
+failed to connect to the docker API at npipe:////./pipe/docker_engine; check if the path is correct and if the daemon is running: open //./pipe/docker_engine: The system cannot find the file specified.
+> docker compose run --build --rm job
+failed to connect to the docker API at npipe:////./pipe/docker_engine; check if the path is correct and if the daemon is running: open //./pipe/docker_engine: The system cannot find the file specified.

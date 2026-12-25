@@ -1,0 +1,59 @@
+name: Проверка истории счетов
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.py'
+      - 'sql/**'
+      - 'docker-compose.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'requirements.txt'
+      - '.github/workflows/check.yml'
+permissions:
+  contents: read
+jobs:
+  cdc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка конфигурации и сборка
+        run: |
+          python3 prepare.py
+          docker compose version
+          docker compose config --quiet
+          docker compose build job
+      - name: Захват WAL и формирование SCD Type 2
+        shell: bash
+        run: |
+          set -o pipefail
+          docker compose run --rm -T job | tee work/first.txt
+          docker ps --filter label=com.docker.compose.project=accounts-history --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' | tee work/ps.txt
+          python3 verify.py work/docker-output | tee work/check.txt
+          cp work/docker-output/events.csv work/events.csv
+          cp work/docker-output/history.csv work/history.csv
+      - name: Повтор на том же слоте и тех же томах
+        shell: bash
+        run: |
+          set -o pipefail
+          docker compose run --rm -T job | tee work/repeat.txt
+          python3 verify.py work/docker-output
+          cmp work/events.csv work/docker-output/events.csv
+          cmp work/history.csv work/docker-output/history.csv
+      - name: Протокол проверки
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-check
+          path: |
+            work/first.txt
+            work/ps.txt
+            work/repeat.txt
+            work/check.txt
+            work/events.csv
+            work/history.csv
+      - name: Остановка контейнеров
+        if: always()
+        run: docker compose down

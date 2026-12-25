@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!cdc.py
+!pipeline.py
+!sql/
+!sql/*.sql
